@@ -254,6 +254,16 @@ export function pendientesDeCliente(cliente, { seguimientos = [], revisionesSema
     items.push({ tipo: 'contacto', nivel: 'semana', semana: semanaActual, cantidad: contactoActual.total - contactoActual.hechos, texto: `Contacto de esta semana ${contactoActual.hechos}/${contactoActual.total}` })
   }
 
+  // 3b) 📣 Lo apuntado al cerrar la semana pasada para explicarle al cliente
+  // y que aún no está marcado como explicado. Informativo (nivel 'semana'):
+  // se explica en el contacto de esta semana, que es donde se marca.
+  if (semanaAnterior) {
+    const porExplicar = normalizarParaCliente(segDe(semanaAnterior)?.paraClienteLista).filter((p) => !p.explicado).length
+    if (porExplicar > 0) {
+      items.push({ tipo: 'explicar', nivel: 'semana', semana: semanaActual, cantidad: porExplicar, texto: `${plural(porExplicar, 'punto', 'puntos')} por explicarle esta semana` })
+    }
+  }
+
   // 4) Problemas abiertos parados. No se reclama "problema abierto" a secas
   // —hay cosas que tardan semanas en resolverse y no es culpa de nadie—,
   // sino el problema al que NO se le ha hecho nada en más de una semana:

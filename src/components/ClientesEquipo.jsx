@@ -20,6 +20,7 @@ import {
   diaVacio,
   progresoSemana,
   pendientesDeCliente,
+  normalizarParaCliente,
 } from '../utils/seguimientoHelpers'
 import { parseFechaFlexible, formatFechaISO } from '../utils/fechasEsp'
 import { crearProblema, problemaDeSesion, contarAbiertos, esAbierto } from '../utils/problemasCliente'
@@ -535,6 +536,23 @@ export default function ClientesEquipo({ cuestionariosPrevios = [], clientes = [
     upsertProblemaClienteRemote(nuevo)
   }
 
+  // 📣 Puntos para explicar al cliente que se apuntaron al cerrar la semana
+  // ANTERIOR a la que enseña la rejilla y aún no están marcados como
+  // explicados: badge junto al nombre para que nadie se olvide de
+  // contárselo. Misma cuenta de semanas que semanaRegistro (offset − 1).
+  const porExplicarPorCliente = useMemo(() => {
+    const base = mondayOf(new Date())
+    base.setDate(base.getDate() + (registroOffset - 1) * 7)
+    const anterior = toISO(base)
+    const map = {}
+    seguimientos.forEach((s) => {
+      if (s.semana !== anterior) return
+      const pendientes = normalizarParaCliente(s.paraClienteLista).filter((p) => !p.explicado).length
+      if (pendientes > 0) map[s.clienteNombre] = pendientes
+    })
+    return map
+  }, [seguimientos, registroOffset])
+
   // Problemas abiertos por cliente, para el badge 🚨 de la rejilla.
   const abiertosDe = (clienteNombre) => contarAbiertos(problemas, clienteNombre)
 
@@ -842,6 +860,16 @@ export default function ClientesEquipo({ cuestionariosPrevios = [], clientes = [
                                 onClick={() => abrirSeguimiento(cliente, registroOffset, 'problemas')}
                               >
                                 🚨 {abiertosDe(cliente.Nombre)}
+                              </button>
+                            )}
+                            {porExplicarPorCliente[cliente.Nombre] > 0 && (
+                              <button
+                                type="button"
+                                className="para-explicar-badge"
+                                title="Cosas apuntadas la semana pasada para explicarle al cliente y que aún no están marcadas como explicadas — pulsa para verlas y marcarlas"
+                                onClick={() => abrirSeguimiento(cliente, registroOffset)}
+                              >
+                                📣 {porExplicarPorCliente[cliente.Nombre]}
                               </button>
                             )}
                             {pendientesPropuestas(cliente.Nombre) > 0 && (

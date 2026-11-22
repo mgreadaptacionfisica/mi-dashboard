@@ -24,6 +24,7 @@ const ICONO_TIPO = {
   'sin-registro': '📭',
   problema: '🚨',
   harbiz: '📲',
+  explicar: '📣',
 }
 
 const AYUDA_TIPO = {
@@ -33,6 +34,7 @@ const AYUDA_TIPO = {
   contacto: 'Abre la pestaña de contacto semanal (si el contacto es de una semana pasada, retrocede allí con "← Semana anterior")',
   'sin-registro': 'Lleva la rejilla de registro a esa semana para añadir las sesiones',
   problema: 'Abre la ficha de problemas del cliente para ver qué le pasa y apuntar qué habéis hecho',
+  explicar: 'Abre 🤝 Contacto semanal: bajo el nombre del cliente está lo que hay que explicarle, para marcarlo según se le cuenta',
   harbiz: 'Lleva la rejilla de registro a esa semana: debajo de la sesión (🤖) está el cambio que hay que pasar a Harbiz y el botón «Ya está en Harbiz»',
 }
 
@@ -50,7 +52,7 @@ export default function PendientesSeguimiento({ pendientes = [], totalClientes =
   // rejilla de registro (que es la única que las edita); el contacto, en su
   // pestaña.
   const abrirItem = (cliente, item) => {
-    if (item.tipo === 'contacto') {
+    if (item.tipo === 'contacto' || item.tipo === 'explicar') {
       onIrContacto?.(item.semana)
       return
     }

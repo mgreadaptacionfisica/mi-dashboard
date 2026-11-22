@@ -178,7 +178,10 @@ Calendario de contenido: ritmo y reparto automático en
     checks se guardan en el registro de la semana en que se apuntó. "✨
     Añadir los cambios aceptados" mete cada respuesta aplicada de 🤖
     Propuestas como un punto con su sesión. `normalizarParaCliente` lee
-    también el texto libre de la 76. No es obligatorio para cerrar. Si falta algo, el check sale
+    también el texto libre de la 76. Lo que queda sin explicar
+    sale también como badge ámbar **📣 N** junto al nombre en ⚡ Registro
+    (lo ve todo el equipo; abre el modal) y como pendiente informativo
+    `explicar` en 🚨 Pendientes (lleva a 🤝 Contacto semanal) (2026-11-22). No es obligatorio para cerrar. Si falta algo, el check sale
     deshabilitado y se lista qué falta. Reabrir siempre se puede. Por eso el
     modal necesita `contactosSemanales` en los tres sitios donde se abre
     (ClientesEquipo, ClientesAdmin, Equipo).
