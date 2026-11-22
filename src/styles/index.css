@@ -7597,3 +7597,41 @@ button.onb-chip { cursor: pointer; }
   min-width: 42px;
   color: var(--color-text-secondary);
 }
+
+/* 💬 Comentarios nuevos del equipo (Dashboard): mismo marco que
+   "Requiere acción", con borde de acento para que se vea. */
+.dash-comentarios {
+  border-left: 4px solid var(--color-primary);
+}
+
+.dash-comentarios-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.dash-comentario {
+  padding: 10px 0;
+}
+
+.dash-comentario + .dash-comentario {
+  border-top: 1px solid var(--color-border);
+}
+
+.dash-comentario-meta {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.dash-comentario-meta strong {
+  color: var(--color-text-primary);
+}
+
+.dash-comentario-texto {
+  margin: 4px 0 8px;
+  font-size: 13.5px;
+  white-space: pre-wrap;
+}

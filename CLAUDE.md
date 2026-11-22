@@ -53,7 +53,7 @@ Calendario de contenido: ritmo y reparto automático en
 ## Convenciones (respétalas)
 - **Comentarios en español**, explicando el "por qué" (hay muchos y son útiles).
 - **Migraciones SQL** en `supabase-sql/NN_nombre.sql`, numeradas en orden
-  (la última es la 81; la siguiente sería la 82). Deben ser **idempotentes**
+  (la última es la 82; la siguiente sería la 83). Deben ser **idempotentes**
   (`add column if not exists`, `create table if not exists`,
   `drop policy if exists` + `create policy`) y terminar con
   `notify pgrst, 'reload schema';`. **Nunca se ejecutan solas**: se escriben
@@ -70,7 +70,7 @@ Calendario de contenido: ritmo y reparto automático en
 - **El historial de cada cliente se enlaza por NOMBRE** (`cliente_nombre`), no
   por id, en 7 tablas: `seguimientos`, `contactos_semanales`,
   `valoraciones_clientes`, `objetivos_cliente_fase`,
-  `revisiones_semanales_cliente`, `problemas_cliente`, `propuestas_progresion`. Al renombrar un cliente hay que arrastrar el
+  `revisiones_semanales_cliente`, `problemas_cliente`, `propuestas_progresion` (y `comentarios_leidos`). Al renombrar un cliente hay que arrastrar el
   cambio a todas (ya existe `src/lib/queries/renombrarCliente.js`, llamado desde
   ClientesAdmin). Ojo con `unique (cliente_nombre, semana)` en algunas.
 - **Estados de cliente**: `ACTIVO`, `EN PAUSA` y `NO ACTIVO` (migración 53).
@@ -161,6 +161,13 @@ Calendario de contenido: ritmo y reparto automático en
     solo se cierra explicándolo en el comentario). Si no hay nada que
     contar, el botón **✔️ Nada que comentar** deja `NADA_QUE_COMENTAR`
     (2026-11-15); no vale para la semana sin sesiones.
+  - **💬 Comentarios nuevos en el Dashboard** (2026-11-22, migración 82,
+    tabla `comentarios_leidos`, solo admin): el Dashboard enseña los
+    comentarios semanales de las últimas 4 semanas que Raúl no ha marcado
+    como ✔️ Leído (`comentariosSinLeer()` en `seguimientoHelpers`). Se
+    guarda el TEXTO leído: si el trabajador lo cambia, vuelve a salir. «Nada
+    que comentar» no avisa. Va en tabla aparte y no como columna de
+    `seguimientos` para que una pestaña vieja de un técnico no pise la marca.
   - **📣 Para explicar al cliente** (migraciones 76 y 77,
     `seguimientos.para_cliente` jsonb, clave JS `paraClienteLista`): lista
     con check, como 🔧 Cambios, de puntos `{ texto, sesion, explicado,

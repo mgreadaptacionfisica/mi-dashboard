@@ -628,3 +628,31 @@ export function alternarExplicado(registro, index) {
   )
   return { ...registro, paraClienteLista: lista }
 }
+
+// 💬 Comentarios semanales del equipo que Raúl aún no ha leído (Dashboard,
+// 2026-11-22). Cuenta el comentario de `seguimientos.comentarios` si tiene
+// texto, no es «Nada que comentar» y no hay marca de leído con ESE mismo
+// texto en `comentarios_leidos` (migración 82): si el trabajador lo cambia
+// después de leerlo, vuelve a salir. Solo las últimas `semanas` semanas,
+// para que el primer día no salga todo el histórico de golpe (lo viejo se
+// sigue leyendo en 📝 Resúmenes y en el 📜 Historial).
+export function comentariosSinLeer({ seguimientos = [], leidos = [], clientes = [], semanas = 4 }) {
+  const desde = new Date()
+  desde.setDate(desde.getDate() - (semanas * 7 + 1))
+  const desdeISO = toISO(desde)
+  const leido = new Map(leidos.map((l) => [`${l.clienteNombre}|${l.semana}`, (l.texto || '').trim()]))
+  const fichaDe = new Map(clientes.map((c) => [c.Nombre, c]))
+  return seguimientos
+    .filter((s) => {
+      const texto = (s.comentarios || '').trim()
+      if (!texto || texto === NADA_QUE_COMENTAR || (s.semana || '') < desdeISO) return false
+      return leido.get(`${s.clienteNombre}|${s.semana}`) !== texto
+    })
+    .map((s) => {
+      const ficha = fichaDe.get(s.clienteNombre)
+      const trabajadores = ficha ? (ficha.Trabajadores || (ficha.Trabajador ? [ficha.Trabajador] : [])) : []
+      return { clienteNombre: s.clienteNombre, semana: s.semana, texto: s.comentarios.trim(), trabajadores }
+    })
+    // Lo más reciente arriba.
+    .sort((a, b) => b.semana.localeCompare(a.semana) || a.clienteNombre.localeCompare(b.clienteNombre))
+}

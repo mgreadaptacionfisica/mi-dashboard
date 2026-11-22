@@ -200,6 +200,15 @@ const revisionesSemanalesDataPromise = async () => {
 // Respuestas del fisio a las 🤖 propuestas de progresión (migración 70):
 // las propuestas las calcula utils/progresion.js; aquí solo se carga si se
 // aplicaron o se descartaron.
+// 💬 Comentarios semanales del equipo que Raúl ya ha leído (migración 82,
+// solo admin por RLS). Para quitar el aviso del Dashboard.
+const comentariosLeidosDataPromise = async () => {
+  const { fetchComentariosLeidos } = await import('./lib/queries/comentariosLeidos')
+  const remoto = await fetchComentariosLeidos()
+  if (remoto !== null) return { default: remoto }
+  return import('./data/comentariosLeidos')
+}
+
 const propuestasProgresionDataPromise = async () => {
   const { fetchPropuestasProgresion } = await import('./lib/queries/propuestasProgresion')
   const remoto = await fetchPropuestasProgresion()
@@ -345,6 +354,7 @@ function InternalApp({ session, rol, onLogout }) {
   const [problemasCliente, setProblemasCliente] = useState([])
   const [sesionesHarbiz, setSesionesHarbiz] = useState([])
   const [propuestasProgresion, setPropuestasProgresion] = useState([])
+  const [comentariosLeidos, setComentariosLeidos] = useState([])
   const [tareasPersonales, setTareasPersonales] = useState([])
   const [manuales, setManuales] = useState([])
   const [enlacesInteres, setEnlacesInteres] = useState([])
@@ -402,7 +412,8 @@ function InternalApp({ session, rol, onLogout }) {
       revisionesSemanalesDataPromise(), enlacesInteresDataPromise(), cuestionariosPreviosDataPromise(),
       problemasClienteDataPromise(), contratosClientesDataPromise(), onboardingProgresoDataPromise(),
       sesionesHarbizDataPromise(), formacionDataPromise(), propuestasProgresionDataPromise(),
-    ]).then(async ([c, t, v, s, rc, ip, gp, ie, ge, ci, so, cs, me, vc, ta, ma, rr, tp, ocf, rs, ei, cq, pc, cc, op, sh, fo, pp]) => {
+      comentariosLeidosDataPromise(),
+    ]).then(async ([c, t, v, s, rc, ip, gp, ie, ge, ci, so, cs, me, vc, ta, ma, rr, tp, ocf, rs, ei, cq, pc, cc, op, sh, fo, pp, cl]) => {
       if (cancelled) return
       setClientes(c.default)
       setTeam(t.default)
@@ -429,6 +440,7 @@ function InternalApp({ session, rol, onLogout }) {
       setRevisionesSemanales(rs.default)
       setProblemasCliente(pc.default)
       setPropuestasProgresion(pp.default)
+      setComentariosLeidos(cl.default)
 
       // Catch-up de gastos/ingresos recurrentes: por cada regla activa,
       // genera (e inserta en Supabase) las filas de los periodos que ya
@@ -546,7 +558,7 @@ function InternalApp({ session, rol, onLogout }) {
     } = _src
 
     switch (vista) {
-      case 'dashboard':    return <Dashboard clientes={dClientes} onboardingProgreso={dOnboarding} contratos={dContratos} cuestionarios={dCuestionarios} ventas={dVentas} recontactos={dRecontactos} tareasPersonales={tareasPersonales} seguimientos={dSeguimientos} contactosSemanales={dContactos} revisionesSemanales={dRevisiones} propuestasProgresion={dPropuestas} onNavigate={irVistaPermitida} />
+      case 'dashboard':    return <Dashboard clientes={dClientes} onboardingProgreso={dOnboarding} contratos={dContratos} cuestionarios={dCuestionarios} ventas={dVentas} recontactos={dRecontactos} tareasPersonales={tareasPersonales} seguimientos={dSeguimientos} contactosSemanales={dContactos} revisionesSemanales={dRevisiones} propuestasProgresion={dPropuestas} comentariosLeidos={comentariosLeidos} setComentariosLeidos={datosDemo ? null : setComentariosLeidos} onNavigate={irVistaPermitida} />
       case 'ventas':       return <Ventas ventas={dVentas} setVentas={setVentas} team={dTeam} setClientes={setClientes} setIngresosEmpresa={setIngresosEmpresa} setGastosEmpresa={setGastosEmpresa} tarifasPasarela={tarifasPasarela} recontactos={dRecontactos} setRecontactos={setRecontactos} />
       case 'clientes':     return <ClientesAdmin clientes={dClientes} contratos={dContratos} onboardingProgreso={dOnboarding} setOnboardingProgreso={setOnboardingProgreso} cuestionariosPrevios={dCuestionarios} setCuestionariosPrevios={setCuestionariosPrevios} setClientes={setClientes} team={dTeam} seguimientos={dSeguimientos} setSeguimientos={setSeguimientos} valoraciones={dValoraciones} setValoraciones={setValoracionesClientes} contactosSemanales={dContactos} setContactosSemanales={setContactosSemanales} ingresosEmpresa={dIngresosEmpresa} setIngresosEmpresa={setIngresosEmpresa} gastosEmpresa={dGastosEmpresa} setGastosEmpresa={setGastosEmpresa} tarifasPasarela={tarifasPasarela} objetivosClienteFase={dObjetivos} setObjetivosClienteFase={setObjetivosClienteFase} revisionesSemanales={dRevisiones} setRevisionesSemanales={setRevisionesSemanales} problemas={dProblemas} setProblemas={setProblemasCliente} sesionesHarbiz={dHarbiz} miEmail={session?.user?.email} />
       case 'clientes-equipo': return <ClientesEquipo clientes={dClientes} cuestionariosPrevios={dCuestionarios} team={dTeam} miEmail={session?.user?.email} rol={rol} seguimientos={dSeguimientos} setSeguimientos={setSeguimientos} valoraciones={dValoraciones} setValoraciones={setValoracionesClientes} objetivosClienteFase={dObjetivos} setObjetivosClienteFase={setObjetivosClienteFase} revisionesSemanales={dRevisiones} setRevisionesSemanales={setRevisionesSemanales} contactosSemanales={dContactos} setContactosSemanales={setContactosSemanales} problemas={dProblemas} setProblemas={setProblemasCliente} sesionesHarbiz={dHarbiz} setSesionesHarbiz={setSesionesHarbiz} propuestasProgresion={dPropuestas} setPropuestasProgresion={setPropuestasProgresion} setClientes={setClientes} onRefrescar={refrescarSeguimientoEquipo} refrescando={refrescandoSeguimiento} onNavigate={irVistaPermitida} />

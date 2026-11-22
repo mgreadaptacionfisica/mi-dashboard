@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import KPICard from './KPICard'
 import CalendarioAvisos from './CalendarioAvisos'
 import { parseFechaFlexible, formatFechaISO } from '../utils/fechasEsp'
@@ -7,7 +7,9 @@ import { estadoOnboarding, pendientesDeContactar } from '../utils/onboardingEsta
 import { pendientesHarbizDeCliente } from '../utils/progresion'
 import {
   semanaActualISO, mondayOf, toISO, pendientesDeCliente, progresoContacto, progresoSemana,
+  comentariosSinLeer, formatRangoSemana,
 } from '../utils/seguimientoHelpers'
+import { upsertComentariosLeidosRemote } from '../lib/queries/comentariosLeidos'
 
 // Dashboard: la pantalla de "¿cómo va el negocio hoy?", a petición de Raúl con
 // el mínimo ruido posible. Solo tres preguntas, en este orden:
@@ -66,6 +68,7 @@ function inicioDeSemanaISO() {
 export default function Dashboard({
   clientes = [], ventas = [], recontactos = [], tareasPersonales = [], onboardingProgreso = [], contratos = [], cuestionarios = [],
   seguimientos = [], contactosSemanales = [], revisionesSemanales = [], propuestasProgresion = [], onNavigate,
+  comentariosLeidos = [], setComentariosLeidos,
 }) {
   const hoy = todayISO()
   const semanaActual = semanaActualISO()
@@ -196,6 +199,23 @@ export default function Dashboard({
     [onboardingProgreso, contratos, cuestionarios]
   )
 
+  // ————— 💬 Comentarios del equipo —————
+  // El "📝 Comentario semanal para Raúl" de cada trabajador, sin tener que
+  // entrar cliente a cliente. Sin setter (modo demo) no se enseña.
+  const comentariosNuevos = useMemo(
+    () => (setComentariosLeidos ? comentariosSinLeer({ seguimientos, leidos: comentariosLeidos, clientes }) : []),
+    [seguimientos, comentariosLeidos, clientes, setComentariosLeidos]
+  )
+  const [verTodosComentarios, setVerTodosComentarios] = useState(false)
+  const marcarLeidos = (lista) => {
+    const ahora = new Date().toISOString()
+    const nuevos = lista.map((c) => ({ clienteNombre: c.clienteNombre, semana: c.semana, texto: c.texto, leidoEn: ahora }))
+    const clave = (l) => `${l.clienteNombre}|${l.semana}`
+    const claves = new Set(nuevos.map(clave))
+    setComentariosLeidos((prev) => [...prev.filter((l) => !claves.has(clave(l))), ...nuevos])
+    upsertComentariosLeidosRemote(nuevos)
+  }
+
   // ————— Lo que requiere acción hoy —————
   // Una sola lista, ordenada por gravedad: es lo primero que se lee al entrar
   // y cada línea lleva a la sección donde se arregla.
@@ -248,6 +268,37 @@ export default function Dashboard({
             </ul>
           )}
         </div>
+
+        {comentariosNuevos.length > 0 && (
+          <div className="dash-acciones dash-comentarios">
+            <div className="dash-comentarios-cabecera">
+              <div className="dash-acciones-titulo">
+                💬 {comentariosNuevos.length} comentario{comentariosNuevos.length === 1 ? '' : 's'} nuevo{comentariosNuevos.length === 1 ? '' : 's'} del equipo
+              </div>
+              {comentariosNuevos.length > 1 && (
+                <button type="button" className="secondary-action" onClick={() => marcarLeidos(comentariosNuevos)}>✔️ Marcar todos como leídos</button>
+              )}
+            </div>
+            <ul>
+              {(verTodosComentarios ? comentariosNuevos : comentariosNuevos.slice(0, 5)).map((c) => (
+                <li key={`${c.clienteNombre}|${c.semana}`} className="dash-comentario">
+                  <div className="dash-comentario-meta">
+                    <strong>{c.clienteNombre}</strong>
+                    {c.trabajadores.length > 0 && <span> · {c.trabajadores.join(', ')}</span>}
+                    <span> · semana {formatRangoSemana(c.semana)}</span>
+                  </div>
+                  <p className="dash-comentario-texto">{c.texto}</p>
+                  <button type="button" className="secondary-action" onClick={() => marcarLeidos([c])}>✔️ Leído</button>
+                </li>
+              ))}
+            </ul>
+            {comentariosNuevos.length > 5 && (
+              <button type="button" className="tabla-link-btn" onClick={() => setVerTodosComentarios((v) => !v)}>
+                {verTodosComentarios ? 'Ver menos' : `Ver los ${comentariosNuevos.length}`}
+              </button>
+            )}
+          </div>
+        )}
 
         <div className="card-title" style={{ margin: '4px 0 10px' }}>💰 Ventas de este mes</div>
         <div className="kpi-grid">

@@ -22,6 +22,9 @@ const TABLAS_HISTORIAL = [
   // semanas ya respondidas quedan como historial y las propuestas nuevas
   // salen con el nombre nuevo, que es lo que importa.
   'propuestas_progresion',
+  // Comentarios semanales que Raúl ya ha leído (migración 82): sin esto, al
+  // renombrar volverían a salir como nuevos en el Dashboard.
+  'comentarios_leidos',
 ]
 
 export async function renombrarClienteEnHistorial(nombreViejo, nombreNuevo) {
