@@ -21,7 +21,7 @@ import { TIPOS, OPCIONES, esRespondible, estadoEnHarbiz, falloEnHarbiz } from '.
 // general) se responde con ✅/❌ como siempre.
 //
 // 📲 `aHarbiz(p)` dice si al aceptar esa propuesta se escribe sola en Harbiz
-// (prueba con los clientes de Raúl, ver HARBIZ_PRUEBA_TRABAJADORES en
+// (prueba con los clientes de Raúl, Borja y Pedro, ver HARBIZ_PRUEBA_TRABAJADORES en
 // progresion.js). Si es así, se avisa antes de aceptar y después se enseña
 // cómo ha ido: la escribe una rutina en la nube, no el navegador. Si no, se
 // dice qué hay que pasar a mano.

@@ -109,8 +109,10 @@ export const OPCIONES = {
 // propuestas sin opciones (movilidad, comentario general de la sesión) no
 // van: no son de un ejercicio concreto.
 // De momento solo con los clientes de estos trabajadores: para comprobar
-// que funciona antes de abrirlo al equipo, se amplía añadiendo nombres.
-export const HARBIZ_PRUEBA_TRABAJADORES = ['Raúl Morales']
+// que funciona antes de abrirlo al equipo, se amplía añadiendo nombres
+// (tal cual salen como trabajador asignado en la ficha del cliente).
+// 2026-11-30: abierto también a Borja y Pedro.
+export const HARBIZ_PRUEBA_TRABAJADORES = ['Raúl Morales', 'Borja Angoso', 'Pedro Álamo']
 
 // 🔃 Ejercicios ASISTIDOS (dominada asistida, fondos asistidos…; Raúl,
 // 2026-11-10): el peso que apunta el cliente es la AYUDA de la máquina o la
