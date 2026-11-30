@@ -290,7 +290,7 @@ Calendario de contenido: ritmo y reparto automático en
     (migraciones 71-73, prueba desde el 2026-11-08 (Borja y Pedro desde el 2026-11-30) solo con los clientes de
     `HARBIZ_PRUEBA_TRABAJADORES` en `progresion.js`): al dar ✅ a una opción
     que cambia algo, la fila queda `harbiz_estado = 'pendiente'` y la
-    rutina "Panel → Harbiz" (trig_01FAfie6VkUQ5dTwvemqSrKQ, 7:30 y 20:30) lo
+    rutina "Panel → Harbiz" (trig_01FAfie6VkUQ5dTwvemqSrKQ, cada hora de 7 a 22, lotes de 10 clientes) lo
     escribe en ese ejercicio de las sesiones sin hacer de la semana
     siguiente: **nota** (texto para el CLIENTE; el peso va aquí porque
     Harbiz no tiene casilla de kilos), **objetivo** (`target`, "12-15 (3)")
