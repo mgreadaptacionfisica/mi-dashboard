@@ -24,6 +24,11 @@ NO entran en `ventas` hasta que agendan (el embudo empieza en «Agendada»).
 Cada leadmagnet lleva su `palabraClave` del reel, el `mensajeDm` de Instagram
 (con el enlace y UTMs, botón 📩) y el primer WhatsApp por resultado
 (`seguimiento`, `mensajeSeguimiento()`), todo en el mismo archivo.
+Los de tipo «recurso» descargan un **PDF fijo** de `public/leadmagnets/`
+(window.print() salía en blanco en Safari y no va en el navegador de
+Instagram): **si cambias su texto, regenera los PDF** con
+`scripts/pdf-leadmagnets.mjs` (instrucciones arriba del script; usa un
+Supabase falso para no crear contactos). Los tests siguen imprimiendo.
 Calendario de contenido: ritmo y reparto automático en
 `src/utils/distribuirContenido.js` (migración 78).
 

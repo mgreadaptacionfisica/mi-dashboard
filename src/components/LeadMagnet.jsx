@@ -51,6 +51,12 @@ function Opciones({ name, opciones, valor, onChange }) {
   )
 }
 
+// PDF fijo de un recurso, generado en public/leadmagnets/ con
+// scripts/pdf-leadmagnets.mjs (uno por fase si el recurso tiene variantes).
+function pdfRecurso(lm, variante) {
+  return `/leadmagnets/${lm.slug}${lm.preguntaVariante && variante ? `-${variante}` : ''}.pdf`
+}
+
 function enlaceWhatsapp(texto) {
   // api.whatsapp.com/send y no wa.me: wa.me rompe los emojis («�») al pasar a
   // WhatsApp de escritorio.
@@ -248,7 +254,18 @@ export default function LeadMagnet({ ruta = window.location.pathname }) {
               ? <ResultadoTest lm={lm} puntos={puntos} nombre={contacto.nombre.trim()} />
               : <Recurso lm={lm} variante={respuestas.variante} />}
             <div className="lm-acciones lm-no-print">
-              <button type="button" className="secondary-action" onClick={() => window.print()}>⬇️ Descargar PDF</button>
+              {/* Los recursos descargan un PDF ya hecho (scripts/pdf-leadmagnets.mjs):
+                  window.print() salía en blanco en Safari y no funciona en el
+                  navegador de Instagram. Los tests se imprimen, porque el
+                  resultado es de cada persona. */}
+              {lm.tipo === 'recurso' ? (
+                <a className="secondary-action" href={pdfRecurso(lm, respuestas.variante)}
+                  download={`MG - ${lm.titulo}.pdf`} target="_blank" rel="noopener noreferrer">
+                  ⬇️ Descargar PDF
+                </a>
+              ) : (
+                <button type="button" className="secondary-action" onClick={() => window.print()}>⬇️ Descargar PDF</button>
+              )}
             </div>
             <p className="lm-aviso-sanitario">{AVISO_SANITARIO}</p>
           </>

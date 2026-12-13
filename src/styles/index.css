@@ -7500,6 +7500,12 @@ button.onb-chip { cursor: pointer; }
   body,
   .cp-pagina { background: #fff !important; }
   .cp-hoja { box-shadow: none !important; border: none !important; padding: 0 !important; max-width: none !important; }
+  /* Safari imprimía la página en blanco: sin flex ni alturas de pantalla ni
+     scroll propio en body, la página es un documento normal al imprimir. */
+  html,
+  body { overflow: visible !important; height: auto !important; }
+  .app-layout,
+  .main-content { display: block !important; min-height: 0 !important; }
 }
 
 /* Calendario de contenido → ⭕ Semana de historias */
