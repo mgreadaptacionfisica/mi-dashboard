@@ -285,7 +285,9 @@ export function enlaceWhatsApp(telefono, texto) {
   let digitos = String(telefono || '').replace(/\D/g, '')
   if (digitos.startsWith('00')) digitos = digitos.slice(2)
   if (digitos.length === 9 && /^[6789]/.test(digitos)) digitos = `34${digitos}`
-  return `https://wa.me/${digitos}?text=${encodeURIComponent(texto)}`
+  // api.whatsapp.com/send y no wa.me: la redirección de wa.me a WhatsApp de
+  // escritorio rompe los emojis de 4 bytes (👋, 🟢…) y llegan como «�».
+  return `https://api.whatsapp.com/send?phone=${digitos}&text=${encodeURIComponent(texto)}`
 }
 
 // Progreso del protocolo pre-llamada, para la tarjeta del pipeline: cuántos

@@ -50,7 +50,9 @@ function Opciones({ name, opciones, valor, onChange }) {
 }
 
 function enlaceWhatsapp(texto) {
-  return `https://wa.me/${WHATSAPP_MG}?text=${encodeURIComponent(texto)}`
+  // api.whatsapp.com/send y no wa.me: wa.me rompe los emojis («�») al pasar a
+  // WhatsApp de escritorio.
+  return `https://api.whatsapp.com/send?phone=${WHATSAPP_MG}&text=${encodeURIComponent(texto)}`
 }
 
 function Cta({ lm, textoWhatsapp }) {
