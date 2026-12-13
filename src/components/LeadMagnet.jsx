@@ -3,6 +3,8 @@ import Logo from '../assets/mg-logo.png'
 import {
   AVISO_SANITARIO,
   COLOR_TRAMO,
+  ESCALA_DOLOR,
+  TRAMOS_ESCALA,
   WHATSAPP_MG,
   leadmagnetPorRuta,
   puntuacionMaxima,
@@ -95,6 +97,38 @@ function ResultadoTest({ lm, puntos, nombre }) {
   )
 }
 
+// Escala 0-10 con los colores del semáforo: para que la persona sepa qué
+// número ponerle a su dolor y vea a la vez en qué color cae. Hecha con
+// HTML/CSS (no imagen) para que se imprima nítida en el PDF.
+function EscalaDolor() {
+  return (
+    <div className="lm-escala">
+      <div className="lm-escala-numeros">
+        {ESCALA_DOLOR.map((e) => (
+          <div key={e.n} className="lm-escala-celda" style={{ background: e.fondo, color: e.claro ? '#fff' : '#1f2937' }}>
+            <span className="lm-escala-cara" aria-hidden="true">{e.cara}</span>
+            <strong>{e.n}</strong>
+          </div>
+        ))}
+      </div>
+      <div className="lm-escala-tramos">
+        {TRAMOS_ESCALA.map((t) => (
+          <div key={t.color} className="lm-escala-tramo"
+            style={{ gridColumn: `${t.de + 1} / ${t.a + 2}`, borderTopColor: COLOR_TRAMO[t.color] }}>
+            <strong style={{ color: COLOR_TRAMO[t.color] }}>{t.de}-{t.a}</strong>
+            <span>{t.accion}</span>
+          </div>
+        ))}
+      </div>
+      <ul className="lm-escala-palabras">
+        {TRAMOS_ESCALA.map((t) => (
+          <li key={t.color}><span style={{ background: COLOR_TRAMO[t.color] }} />{t.palabras}</li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 function Recurso({ lm, variante }) {
   const v = lm.variantes ? lm.variantes[variante] : null
   return (
@@ -104,6 +138,7 @@ function Recurso({ lm, variante }) {
           <h3>{s.titulo}</h3>
           {s.texto && <p>{s.texto}</p>}
           {s.puntos && <Puntos puntos={s.puntos} />}
+          {s.escala && <EscalaDolor />}
         </section>
       ))}
 

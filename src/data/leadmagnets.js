@@ -23,6 +23,29 @@ export const AVISO_SANITARIO =
   'pérdida de fuerza repentina, hormigueo, dolor nocturno que no cede o has tenido un golpe o caída, ' +
   'consulta con un profesional sanitario antes de entrenar.'
 
+// Escala del dolor 0-10 del semáforo (sección con `escala: true`). Los
+// colores van por tramo y TIENEN que coincidir con la regla del semáforo
+// (0-3 verde, 4-5 amarillo, 6-10 rojo): por eso no se usó una escala visual
+// de internet, que pintaba el 4 de verde y habría dicho lo contrario.
+export const ESCALA_DOLOR = [
+  { n: 0, cara: '😀', fondo: '#d1fae5' },
+  { n: 1, cara: '🙂', fondo: '#a7f3d0' },
+  { n: 2, cara: '🙂', fondo: '#6ee7b7' },
+  { n: 3, cara: '😐', fondo: '#34d399' },
+  { n: 4, cara: '😕', fondo: '#fde68a' },
+  { n: 5, cara: '😕', fondo: '#fbbf24' },
+  { n: 6, cara: '😣', fondo: '#fca5a5' },
+  { n: 7, cara: '😣', fondo: '#f87171' },
+  { n: 8, cara: '😖', fondo: '#ef4444', claro: true },
+  { n: 9, cara: '😖', fondo: '#dc2626', claro: true },
+  { n: 10, cara: '😫', fondo: '#b91c1c', claro: true },
+]
+export const TRAMOS_ESCALA = [
+  { color: 'verde', de: 0, a: 3, accion: 'Sigue y progresa', palabras: '0 sin dolor · 1 muy leve · 2 incómodo · 3 tolerable' },
+  { color: 'amarillo', de: 4, a: 5, accion: 'Mantén, no subas', palabras: '4-5 moderado' },
+  { color: 'rojo', de: 6, a: 10, accion: 'Baja la carga', palabras: '6-7 intenso · 8-9 muy intenso · 10 el peor imaginable' },
+]
+
 // Tramos de resultado: `min` es la puntuación mínima (sobre el total del test).
 const COLOR_TRAMO = { verde: '#008A41', amarillo: '#d97706', rojo: '#dc2626' }
 export { COLOR_TRAMO }
@@ -172,6 +195,7 @@ export const LEADMAGNETS = [
         texto:
           'Puntúa tu dolor de 0 (nada) a 10 (el peor imaginable) en dos momentos: DURANTE el ejercicio y ' +
           'a la MAÑANA SIGUIENTE. Con esas dos notas, mira en qué color estás.',
+        escala: true,
       },
       {
         titulo: '🟢 Verde: sigue y progresa',

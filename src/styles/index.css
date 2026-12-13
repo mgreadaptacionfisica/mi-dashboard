@@ -7432,6 +7432,47 @@ button.onb-chip { cursor: pointer; }
 .lm-semana td { border-bottom: 1px solid var(--color-border); padding: 7px 8px; text-align: left; vertical-align: top; }
 .lm-semana th { width: 96px; font-weight: 700; white-space: nowrap; }
 
+/* Escala del dolor 0-10 del semáforo. print-color-adjust: el navegador
+   quita los fondos al imprimir y el PDF saldría sin colores. */
+.lm-escala {
+  margin-top: 12px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.lm-escala-numeros,
+.lm-escala-tramos {
+  display: grid;
+  grid-template-columns: repeat(11, 1fr);
+}
+.lm-escala-numeros { border-radius: 10px; overflow: hidden; }
+.lm-escala-celda {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 0 6px;
+  font-size: 16px;
+}
+.lm-escala-cara { font-size: 18px; line-height: 1; }
+.lm-escala-tramos { gap: 4px; margin-top: 6px; }
+.lm-escala-tramo {
+  border-top: 4px solid;
+  padding-top: 4px;
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 1.3;
+  display: flex;
+  flex-direction: column;
+}
+.lm-escala-palabras { list-style: none; margin: 10px 0 0; padding: 0; font-size: 13px; line-height: 1.5; }
+.lm-escala-palabras li { display: flex; align-items: baseline; gap: 8px; }
+.lm-escala-palabras li span { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; }
+@media (max-width: 480px) {
+  .lm-escala-celda { font-size: 13px; padding: 6px 0 4px; }
+  .lm-escala-cara { font-size: 14px; }
+  .lm-escala-tramo { font-size: 11px; }
+}
+
 .lm-video { width: 100%; max-height: 360px; border-radius: 12px; margin-top: 8px; background: #000; }
 
 .lm-cta {
