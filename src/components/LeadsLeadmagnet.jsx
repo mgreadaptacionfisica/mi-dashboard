@@ -3,6 +3,7 @@ import { COLOR_TRAMO, LEADMAGNETS, leadmagnetPorSlug, mensajeDmLeadmagnet, mensa
 import { deleteLeadmagnetLead, fetchLeadmagnetLeads, updateLeadmagnetLead } from '../lib/queries/leadmagnets'
 import { enlaceWhatsApp } from '../utils/protocoloLlamada'
 import { esDemo } from '../lib/demoGuard'
+import { crearEnPipeline } from '../utils/leadmagnetLeads'
 
 // Ventas → 🧲 Leadmagnets: quién ha dejado sus datos en una página de
 // leadmagnet (migración 80). Son leads FRÍOS: no están en el Pipeline hasta
@@ -11,11 +12,7 @@ import { esDemo } from '../lib/demoGuard'
 // Esta pestaña se carga sus propios datos al abrirse (no pasan por App.jsx):
 // solo se usan aquí. Por eso el modo demo se aplica aquí mismo, a mano.
 //
-// «Ya en Pipeline» se calcula cruzando teléfono (9 últimos dígitos) o email
-// con `ventas`: así sale tanto si lo pasa la closer con el botón como si la
-// persona reserva sola por el calendario de GHL.
-
-const ultimos9 = (t) => String(t || '').replace(/\D/g, '').slice(-9)
+// «Ya en Pipeline»: ver crearEnPipeline() en utils/leadmagnetLeads.js.
 
 const ETIQUETA_RESULTADO = { verde: 'Verde', amarillo: 'Amarillo', rojo: 'Rojo' }
 
@@ -59,13 +56,8 @@ export default function LeadsLeadmagnet({ ventas = [], onPasarAPipeline }) {
     ? { ...l, nombre: `Lead ${i + 1}`, email: l.email ? 'lead@ejemplo.com' : '', telefono: l.telefono ? '600000000' : '' }
     : l)), [leads, demo])
 
-  // Índices de ventas por teléfono y email para el «Ya en Pipeline».
-  const enPipeline = useMemo(() => {
-    const tels = new Set(ventas.map((v) => ultimos9(v.telefono)).filter((t) => t.length === 9))
-    const emails = new Set(ventas.map((v) => (v.email || '').toLowerCase()).filter(Boolean))
-    return (l) => (ultimos9(l.telefono).length === 9 && tels.has(ultimos9(l.telefono)))
-      || (l.email && emails.has(l.email.toLowerCase()))
-  }, [ventas])
+  // «Ya en Pipeline»: misma regla que el aviso 🧲 del Dashboard.
+  const enPipeline = useMemo(() => crearEnPipeline(ventas), [ventas])
 
   const filtrados = visibles.filter((l) => (!filtroLm || l.leadmagnet === filtroLm)
     && (!soloPendientes || (!l.contactado && !enPipeline(l))))

@@ -5,6 +5,7 @@ import CalendarioVentas from './CalendarioVentas'
 import ResumenSemanalVentas from './ResumenSemanalVentas'
 import EmbudoVentas from './EmbudoVentas'
 import LeadsLeadmagnet from './LeadsLeadmagnet'
+import { pestanaVentasInicial } from '../utils/leadmagnetLeads'
 import { insertLeadRemote, updateLeadRemote, deleteLeadRemote, uploadInformePrellamada, getInformePrellamadaUrl } from '../lib/queries/ventas'
 import { insertClienteRemote } from '../lib/queries/clientes'
 import { insertFinanzaRemote } from '../lib/queries/finanzas'
@@ -155,7 +156,8 @@ function BotonOnboardingVenta({ lead }) {
 }
 
 export default function Ventas({ ventas, setVentas, team, setClientes, setIngresosEmpresa, setGastosEmpresa, tarifasPasarela = [], recontactos, setRecontactos }) {
-  const [activeTab, setActiveTab] = useState('pipeline')
+  // Normalmente abre en Pipeline; el aviso 🧲 del Dashboard la abre en Leadmagnets.
+  const [activeTab, setActiveTab] = useState(() => pestanaVentasInicial('pipeline'))
   const [showNewLead, setShowNewLead] = useState(false)
   const [leadForm, setLeadForm] = useState(initialLeadForm)
   const [activeLeadId, setActiveLeadId] = useState(null)

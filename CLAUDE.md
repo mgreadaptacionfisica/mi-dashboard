@@ -29,6 +29,9 @@ Los de tipo «recurso» descargan un **PDF fijo** de `public/leadmagnets/`
 Instagram): **si cambias su texto, regenera los PDF** con
 `scripts/pdf-leadmagnets.mjs` (instrucciones arriba del script; usa un
 Supabase falso para no crear contactos). Los tests siguen imprimiendo.
+Los que nadie ha contactado ni están en el Pipeline salen como aviso 🧲 en
+el Dashboard (`leadsSinAtender()` en `utils/leadmagnetLeads.js`, la misma
+regla que «Solo pendientes»), que abre Ventas en la pestaña 🧲.
 Calendario de contenido: ritmo y reparto automático en
 `src/utils/distribuirContenido.js` (migración 78).
 
