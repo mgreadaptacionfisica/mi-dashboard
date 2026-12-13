@@ -3,7 +3,7 @@ import { COLOR_TRAMO, LEADMAGNETS, leadmagnetPorSlug, mensajeDmLeadmagnet, mensa
 import { deleteLeadmagnetLead, fetchLeadmagnetLeads, updateLeadmagnetLead } from '../lib/queries/leadmagnets'
 import { enlaceWhatsApp } from '../utils/protocoloLlamada'
 import { esDemo } from '../lib/demoGuard'
-import { crearEnPipeline } from '../utils/leadmagnetLeads'
+import { HORAS_AVISO_LEAD, crearEnPipeline, haceCuanto, horasEsperando } from '../utils/leadmagnetLeads'
 
 // Ventas → 🧲 Leadmagnets: quién ha dejado sus datos en una página de
 // leadmagnet (migración 80). Son leads FRÍOS: no están en el Pipeline hasta
@@ -165,7 +165,16 @@ export default function LeadsLeadmagnet({ ventas = [], onPasarAPipeline }) {
                 const color = COLOR_TRAMO[l.resultado]
                 return [
                   <tr key={l.id}>
-                    <td style={{ whiteSpace: 'nowrap' }}>{fechaHora(l.creadoEn)}</td>
+                    <td style={{ whiteSpace: 'nowrap' }}>
+                      {fechaHora(l.creadoEn)}
+                      {/* Cuánto lleva esperando, solo si aún no se le ha escrito:
+                          en rojo pasadas HORAS_AVISO_LEAD (igual que el Dashboard). */}
+                      {!l.contactado && !yaEnPipeline && (
+                        <div style={{ fontSize: 12, fontWeight: 600, color: horasEsperando(l.creadoEn) >= HORAS_AVISO_LEAD ? '#b91c1c' : 'var(--color-text-secondary)' }}>
+                          ⏱️ {haceCuanto(l.creadoEn)}
+                        </div>
+                      )}
+                    </td>
                     <td>
                       <div style={{ fontWeight: 600 }}>{l.nombre || 'Sin nombre'}</div>
                       <div className="card-subtitle">{[l.telefono, l.email].filter(Boolean).join(' · ')}</div>

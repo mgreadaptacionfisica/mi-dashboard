@@ -12,7 +12,7 @@ import {
 import { upsertComentariosLeidosRemote } from '../lib/queries/comentariosLeidos'
 import { fetchLeadmagnetLeads } from '../lib/queries/leadmagnets'
 import { leadmagnetPorSlug } from '../data/leadmagnets'
-import { abrirVentasEn, leadsSinAtender } from '../utils/leadmagnetLeads'
+import { HORAS_AVISO_LEAD, abrirVentasEn, haceCuanto, horasEsperando, leadsSinAtender } from '../utils/leadmagnetLeads'
 import { esDemo } from '../lib/demoGuard'
 
 // Dashboard: la pantalla de "¿cómo va el negocio hoy?", a petición de Raúl con
@@ -230,6 +230,13 @@ export default function Dashboard({
     fetchLeadmagnetLeads().then((data) => { if (vivo) setLeadsLm(data || []) })
     return () => { vivo = false }
   }, [])
+  // Reloj de minuto en minuto para que el «hace X» del aviso no se quede
+  // congelado si el Dashboard está abierto mucho rato.
+  const [ahora, setAhora] = useState(() => Date.now())
+  useEffect(() => {
+    const id = setInterval(() => setAhora(Date.now()), 60000)
+    return () => clearInterval(id)
+  }, [])
   // Hasta que App no ha cargado las ventas no se puede saber quién está ya
   // en el Pipeline: sin esto el aviso salía con todos y al segundo se
   // borraban los que sí estaban (parpadeo).
@@ -246,9 +253,21 @@ export default function Dashboard({
     if (onboardingListos.length > 0) items.push({ icono: '🚀', texto: `${onboardingListos.length} cliente${onboardingListos.length === 1 ? ' ha' : 's han'} terminado el onboarding y espera${onboardingListos.length === 1 ? '' : 'n'} tu WhatsApp: ${onboardingListos.slice(0, 3).map((e) => e.clienteNombre).join(', ')}`, seccion: 'clientes', tono: 'alerta' })
     if (leadsLmPendientes.length > 0) {
       const n = leadsLmPendientes.length
+      // Los que más llevan esperando, primero. Pasadas HORAS_AVISO_LEAD sin
+      // contestar el aviso se pone en rojo: un lead frío se enfría en horas.
+      const porEspera = [...leadsLmPendientes].sort((a, b) => horasEsperando(b.creadoEn, ahora) - horasEsperando(a.creadoEn, ahora))
+      const tarde = porEspera.filter((l) => horasEsperando(l.creadoEn, ahora) >= HORAS_AVISO_LEAD).length
       // En modo demo no se enseñan nombres (vienen de la tabla, sin enmascarar).
-      const quienes = esDemo() ? '' : `: ${leadsLmPendientes.slice(0, 3).map((l) => `${(l.nombre || '').split(' ')[0] || 'Sin nombre'} (${leadmagnetPorSlug(l.leadmagnet)?.titulo || l.leadmagnet})`).join(', ')}${n > 3 ? '…' : ''}`
-      items.push({ icono: '🧲', texto: `${n} lead${n === 1 ? '' : 's'} de leadmagnet sin contactar${quienes}`, seccion: 'ventas', pestana: 'leadmagnets', tono: 'alerta' })
+      const quienes = esDemo()
+        ? ` · el más antiguo ${haceCuanto(porEspera[0].creadoEn, ahora)}`
+        : `: ${porEspera.slice(0, 3).map((l) => `${(l.nombre || '').split(' ')[0] || 'Sin nombre'} (${leadmagnetPorSlug(l.leadmagnet)?.titulo || l.leadmagnet}, ${haceCuanto(l.creadoEn, ahora)})`).join(', ')}${n > 3 ? '…' : ''}`
+      items.push({
+        icono: '🧲',
+        texto: `${n} lead${n === 1 ? '' : 's'} de leadmagnet sin contactar${tarde > 0 ? ` (${tarde} lleva${tarde === 1 ? '' : 'n'} más de ${HORAS_AVISO_LEAD} h)` : ''}${quienes}`,
+        seccion: 'ventas',
+        pestana: 'leadmagnets',
+        tono: tarde > 0 ? 'alerta' : 'info',
+      })
     }
     if (llamadas.hoy > 0) items.push({ icono: '📞', texto: `${llamadas.hoy} llamada${llamadas.hoy === 1 ? '' : 's'} agendada${llamadas.hoy === 1 ? '' : 's'} para hoy`, seccion: 'ventas', tono: 'info' })
     if (llamadas.sinMarcar > 0) items.push({ icono: '❓', texto: `${llamadas.sinMarcar} llamada${llamadas.sinMarcar === 1 ? '' : 's'} ya pasada${llamadas.sinMarcar === 1 ? '' : 's'} sin marcar el resultado`, seccion: 'ventas', tono: 'alerta' })
@@ -261,7 +280,7 @@ export default function Dashboard({
     if (pausasAviso.length > 0) items.push({ icono: '⏸️', texto: `${pausasAviso.length} cliente${pausasAviso.length === 1 ? '' : 's'} en pausa a los que ya toca retomar: ${pausasAviso.slice(0, 3).map((p) => `${p.nombre} (${formatFechaISO(p.fecha)})`).join(', ')}`, seccion: 'clientes', tono: 'alerta' })
     if (tareasAviso.length > 0) items.push({ icono: '🔔', texto: `${tareasAviso.length} tarea${tareasAviso.length === 1 ? '' : 's'} tuya${tareasAviso.length === 1 ? '' : 's'} para hoy o vencida${tareasAviso.length === 1 ? '' : 's'}: ${tareasAviso.slice(0, 2).map((t) => t.texto).join(' · ')}`, seccion: 'tareas', tono: 'info' })
     return items.sort((a, b) => (a.tono === 'alerta' ? 0 : 1) - (b.tono === 'alerta' ? 0 : 1))
-  }, [onboardingListos, leadsLmPendientes, llamadas, recontactosVencidos, seguimiento, cobrosVencidos, renuevanPronto, pausasAviso, tareasAviso])
+  }, [onboardingListos, leadsLmPendientes, ahora, llamadas, recontactosVencidos, seguimiento, cobrosVencidos, renuevanPronto, pausasAviso, tareasAviso])
 
   const today = new Date().toLocaleDateString('es-ES', {
     weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',

@@ -35,3 +35,26 @@ export function pestanaVentasInicial(porDefecto = 'pipeline') {
     return porDefecto
   }
 }
+
+// A partir de cuántas horas sin contestar el aviso 🧲 se pone en rojo. Lo
+// acordado con Raúl (2026-12-13): escribir entre 30 min y 2 h después de que
+// deje los datos, siempre el mismo día; pasadas 3 h ya llega tarde.
+export const HORAS_AVISO_LEAD = 3
+
+export function horasEsperando(iso, ahora = Date.now()) {
+  const t = new Date(iso).getTime()
+  return Number.isFinite(t) ? Math.max(0, (ahora - t) / 3600000) : 0
+}
+
+// «hace 40 min», «hace 5 h», «hace 2 días»: lo que lleva esperando.
+export function haceCuanto(iso, ahora = Date.now()) {
+  const t = new Date(iso).getTime()
+  if (!Number.isFinite(t)) return ''
+  const min = Math.max(0, Math.round((ahora - t) / 60000))
+  if (min < 1) return 'ahora mismo'
+  if (min < 60) return `hace ${min} min`
+  const h = Math.floor(min / 60)
+  if (h < 24) return `hace ${h} h`
+  const d = Math.floor(h / 24)
+  return `hace ${d} día${d === 1 ? '' : 's'}`
+}
