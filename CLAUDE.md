@@ -12,8 +12,10 @@ entrenamiento / salud). Lo usa el equipo por roles: **admin** (Raúl), **closer*
 Secciones: Dashboard, Ventas (pipeline + recontactar + calendario +
 resumen semanal), Clientes (contabilidad/cobros), Seguimiento y Valoración, Equipo,
 Mi Ficha, Comunicación (muro), Finanzas, Onboarding (generador de enlaces;
-las páginas del cliente son públicas), Operaciones
-(SOPs + contenido), Mis tareas, Manuales, Enlaces de interés y 🎓 Formación
+las páginas del cliente son públicas), 📅 Calendario de contenido
+(`contenido`: calendario, listado de ideas y semana de historias) y 📋 SOPs
+(`sops`) — eran las pestañas de «Operaciones», separadas el 2026-12-13 y sin
+la de «🎬 Para editar», que se quitó —, Mis tareas, Manuales, Enlaces de interés y 🎓 Formación
 (estas dos, solo admin).
 
 Leadmagnets: páginas públicas (/test-recuperacion, /semaforo-dolor,
@@ -33,7 +35,8 @@ Los que nadie ha contactado ni están en el Pipeline salen como aviso 🧲 en
 el Dashboard (`leadsSinAtender()` en `utils/leadmagnetLeads.js`, la misma
 regla que «Solo pendientes»), que abre Ventas en la pestaña 🧲.
 Calendario de contenido: ritmo y reparto automático en
-`src/utils/distribuirContenido.js` (migración 78).
+`src/utils/distribuirContenido.js` (migración 78); la 83 lo dejó en blanco
+(copia en `contenido_ideas_copia_83`) para repartirlo de nuevo.
 
 ## Stack y despliegue
 - **React + Vite** (frontend). Sin backend propio: el navegador habla directo
@@ -64,7 +67,7 @@ Calendario de contenido: ritmo y reparto automático en
 ## Convenciones (respétalas)
 - **Comentarios en español**, explicando el "por qué" (hay muchos y son útiles).
 - **Migraciones SQL** en `supabase-sql/NN_nombre.sql`, numeradas en orden
-  (la última es la 82; la siguiente sería la 83). Deben ser **idempotentes**
+  (la última es la 83; la siguiente sería la 84). Deben ser **idempotentes**
   (`add column if not exists`, `create table if not exists`,
   `drop policy if exists` + `create policy`) y terminar con
   `notify pgrst, 'reload schema';`. **Nunca se ejecutan solas**: se escriben

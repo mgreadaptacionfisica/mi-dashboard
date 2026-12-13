@@ -29,10 +29,10 @@ import { supabase } from './supabaseClient'
 // 'formacion' (Formacion.jsx), igual: el programa para profesionales y sus
 // interesados (contactos de terceros), solo admin también por RLS (migración 69).
 export const SECCIONES_POR_ROL = {
-  admin: ['dashboard', 'ventas', 'clientes', 'clientes-equipo', 'equipo', 'mi-ficha', 'comunicacion', 'finanzas', 'onboarding', 'operaciones', 'tareas', 'manuales', 'enlaces', 'formacion'],
+  admin: ['dashboard', 'ventas', 'clientes', 'clientes-equipo', 'equipo', 'mi-ficha', 'comunicacion', 'finanzas', 'onboarding', 'contenido', 'sops', 'tareas', 'manuales', 'enlaces', 'formacion'],
   closer: ['ventas', 'mi-ficha', 'onboarding', 'comunicacion', 'manuales'],
-  tecnico: ['clientes-equipo', 'mi-ficha', 'operaciones', 'tareas', 'comunicacion', 'manuales'],
-  contenido: ['operaciones', 'comunicacion', 'manuales'],
+  tecnico: ['clientes-equipo', 'mi-ficha', 'sops', 'tareas', 'comunicacion', 'manuales'],
+  contenido: ['contenido', 'sops', 'comunicacion', 'manuales'],
 }
 
 export function getRole(session) {

@@ -40,7 +40,8 @@ const MiFicha = lazy(() => import('./components/MiFicha'))
 const Ventas = lazy(() => import('./components/Ventas'))
 const Finanzas = lazy(() => import('./components/Finanzas'))
 const OnboardingEnlaces = lazy(() => import('./components/OnboardingEnlaces'))
-const Operaciones = lazy(() => import('./components/Operaciones'))
+const SeccionContenido = lazy(() => import('./components/SeccionContenido'))
+const SeccionSops = lazy(() => import('./components/SeccionSops'))
 const MuroEquipo = lazy(() => import('./components/MuroEquipo'))
 const MisTareas = lazy(() => import('./components/MisTareas'))
 const Manuales = lazy(() => import('./components/Manuales'))
@@ -581,7 +582,8 @@ function InternalApp({ session, rol, onLogout }) {
         />
       )
       case 'onboarding':   return <OnboardingEnlaces />
-      case 'operaciones':  return <Operaciones contenidoIdeas={contenidoIdeas} setContenidoIdeas={setContenidoIdeas} team={dTeam} sops={sops} setSops={setSops} miEmail={session?.user?.email} rol={rol} />
+      case 'contenido':    return <SeccionContenido contenidoIdeas={contenidoIdeas} setContenidoIdeas={setContenidoIdeas} team={dTeam} />
+      case 'sops':         return <SeccionSops sops={sops} setSops={setSops} rol={rol} />
       case 'tareas':       return <MisTareas tareas={tareasPersonales} setTareas={setTareasPersonales} miEmail={session?.user?.email} />
       case 'manuales':     return <Manuales manuales={manuales} setManuales={setManuales} rol={rol} />
       case 'enlaces':      return <EnlacesInteres enlaces={enlacesInteres} setEnlaces={setEnlacesInteres} />
