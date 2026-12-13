@@ -71,7 +71,7 @@ function inicioDeSemanaISO() {
 
 export default function Dashboard({
   clientes = [], ventas = [], recontactos = [], tareasPersonales = [], onboardingProgreso = [], contratos = [], cuestionarios = [],
-  seguimientos = [], contactosSemanales = [], revisionesSemanales = [], propuestasProgresion = [], onNavigate,
+  seguimientos = [], contactosSemanales = [], revisionesSemanales = [], propuestasProgresion = [], datosCargados = true, onNavigate,
   comentariosLeidos = [], setComentariosLeidos,
 }) {
   const hoy = todayISO()
@@ -230,7 +230,13 @@ export default function Dashboard({
     fetchLeadmagnetLeads().then((data) => { if (vivo) setLeadsLm(data || []) })
     return () => { vivo = false }
   }, [])
-  const leadsLmPendientes = useMemo(() => leadsSinAtender(leadsLm, ventas), [leadsLm, ventas])
+  // Hasta que App no ha cargado las ventas no se puede saber quién está ya
+  // en el Pipeline: sin esto el aviso salía con todos y al segundo se
+  // borraban los que sí estaban (parpadeo).
+  const leadsLmPendientes = useMemo(
+    () => (datosCargados ? leadsSinAtender(leadsLm, ventas) : []),
+    [datosCargados, leadsLm, ventas]
+  )
 
   // ————— Lo que requiere acción hoy —————
   // Una sola lista, ordenada por gravedad: es lo primero que se lee al entrar
