@@ -253,7 +253,8 @@ export const LEADMAGNETS = [
     seguimiento: {
       _:
         'Hola {nombre}, soy Raúl de MG Readaptación Física 👋 Te escribo por el semáforo del dolor. Una ' +
-        'pregunta: en tus últimos entrenos, ¿en qué color te quedas tú? 🟢🟡🔴 ¿Y qué es lo que te duele?',
+        'pregunta: en tus últimos entrenos, ¿en qué color te quedas tú? 🟢🟡🔴 ¿Y qué es lo que te duele?\n\n' +
+        'Te dejo el PDF aquí para que lo tengas siempre a mano: {pdf}',
     },
   },
 
@@ -523,13 +524,13 @@ export const LEADMAGNETS = [
     seguimiento: {
       fase1:
         'Hola {nombre}, soy Raúl de MG Readaptación Física 👋 Has cogido la plantilla en fase 1, con bastante ' +
-        'dolor todavía. ¿Desde cuándo te molesta el hombro y te lo ha visto alguien?',
+        'dolor todavía. ¿Desde cuándo te molesta el hombro y te lo ha visto alguien?\n\nTu plantilla en PDF: {pdf}',
       fase2:
         'Hola {nombre}, soy Raúl de MG Readaptación Física 👋 Has cogido la plantilla en fase 2. ¿Qué tal ' +
-        'te está yendo con los ejercicios? ¿Hay alguno que te siga molestando?',
+        'te está yendo con los ejercicios? ¿Hay alguno que te siga molestando?\n\nTu plantilla en PDF: {pdf}',
       fase3:
         'Hola {nombre}, soy Raúl de MG Readaptación Física 👋 Has cogido la plantilla en fase 3, ya casi sin ' +
-        'dolor. ¿Qué es lo que aún no te atreves a cargar como antes?',
+        'dolor. ¿Qué es lo que aún no te atreves a cargar como antes?\n\nTu plantilla en PDF: {pdf}',
     },
   },
 ]
@@ -541,7 +542,8 @@ export const LEADMAGNETS = [
 //  - `palabraClave`: la que se pide en el reel («Comenta SEMÁFORO»).
 //  - `mensajeDm`: lo que se le manda por Instagram con el enlace ({enlace}).
 //  - `seguimiento`: el primer WhatsApp, por resultado (color del test o fase
-//    de la plantilla); `_` sirve para cualquiera. Admite {nombre} y {zona}.
+//    de la plantilla); `_` sirve para cualquiera. Admite {nombre}, {zona} y
+//    {pdf} (solo recursos).
 const MENSAJE_GENERICO =
   'Hola {nombre}, soy Raúl de MG Readaptación Física 👋 He visto que has hecho nuestro «{titulo}». ' +
   '¿Qué tal? Si quieres, te cuento qué haría yo en tu caso.'
@@ -554,7 +556,13 @@ export function mensajeSeguimiento(lm, lead) {
   const plantillas = lm?.seguimiento || {}
   const texto = plantillas[lead?.resultado] || plantillas._ || MENSAJE_GENERICO
   const zona = lead?.respuestas?.zona ? String(lead.respuestas.zona).toLowerCase() : 'la lesión'
+  // {pdf}: el PDF fijo del recurso (public/leadmagnets/), para que lo tenga
+  // en el chat aunque no haya sabido guardarlo desde el móvil.
+  const variante = lm?.preguntaVariante && lead?.resultado ? `-${lead.resultado}` : ''
+  const pdf = lm?.tipo === 'recurso' && typeof window !== 'undefined'
+    ? `${window.location.origin}/leadmagnets/${lm.slug}${variante}.pdf` : ''
   return rellenar(texto, {
+    pdf,
     nombre: (lead?.nombre || '').trim().split(' ')[0],
     zona,
     titulo: lm?.titulo || 'recurso',

@@ -57,6 +57,20 @@ function pdfRecurso(lm, variante) {
   return `/leadmagnets/${lm.slug}${lm.preguntaVariante && variante ? `-${variante}` : ''}.pdf`
 }
 
+// En el móvil el PDF se abre en una vista previa y no se baja solo: la gente
+// no sabía cómo guardarlo (probado desde WhatsApp). Se explica según el
+// sistema, porque el botón está en un sitio distinto en cada uno.
+function comoGuardarPdf() {
+  const ua = navigator.userAgent || ''
+  if (/iPhone|iPad|iPod/i.test(ua)) {
+    return 'En iPhone se abre en pantalla: toca el botón de compartir (el cuadrado con la flecha hacia arriba) y elige «Guardar en Archivos». Si no lo ves, abre antes la página en Safari.'
+  }
+  if (/Android/i.test(ua)) {
+    return 'En Android, si se abre en pantalla, toca el menú (⋮) y elige «Descargar». Si no aparece, abre antes la página en Chrome.'
+  }
+  return 'Si se abre en pantalla en vez de descargarse, guárdalo con el botón de descarga del visor o con Cmd/Ctrl + S.'
+}
+
 function enlaceWhatsapp(texto) {
   // api.whatsapp.com/send y no wa.me: wa.me rompe los emojis («�») al pasar a
   // WhatsApp de escritorio.
@@ -267,6 +281,7 @@ export default function LeadMagnet({ ruta = window.location.pathname }) {
                 <button type="button" className="secondary-action" onClick={() => window.print()}>⬇️ Descargar PDF</button>
               )}
             </div>
+            {lm.tipo === 'recurso' && <p className="lm-como-guardar lm-no-print">{comoGuardarPdf()}</p>}
             <p className="lm-aviso-sanitario">{AVISO_SANITARIO}</p>
           </>
         ) : (
