@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { COLOR_TRAMO, LEADMAGNETS, leadmagnetPorSlug, puntuacionMaxima } from '../data/leadmagnets'
+import { COLOR_TRAMO, LEADMAGNETS, leadmagnetPorSlug, mensajeDmLeadmagnet, mensajeSeguimiento, puntuacionMaxima } from '../data/leadmagnets'
 import { deleteLeadmagnetLead, fetchLeadmagnetLeads, updateLeadmagnetLead } from '../lib/queries/leadmagnets'
 import { enlaceWhatsApp } from '../utils/protocoloLlamada'
 import { esDemo } from '../lib/demoGuard'
@@ -84,22 +84,21 @@ export default function LeadsLeadmagnet({ ventas = [], onPasarAPipeline }) {
     deleteLeadmagnetLead(l.id)
   }
 
-  const copiar = async (lm) => {
-    const url = `${window.location.origin}${lm.ruta}`
+  // Copia el enlace suelto o el mensaje de Instagram entero (con el enlace y
+  // sus UTMs dentro). `clave` distingue qué botón enseña «✓ Copiado».
+  const copiarTexto = async (texto, clave) => {
     try {
-      await navigator.clipboard.writeText(url)
-      setCopiado(lm.slug)
+      await navigator.clipboard.writeText(texto)
+      setCopiado(clave)
       setTimeout(() => setCopiado(''), 1500)
     } catch (e) {
-      window.prompt('Copia el enlace:', url)
+      window.prompt('Copia el texto:', texto)
     }
   }
+  const copiar = (lm) => copiarTexto(`${window.location.origin}${lm.ruta}`, lm.slug)
+  const copiarDm = (lm) => copiarTexto(mensajeDmLeadmagnet(lm, window.location.origin), `dm-${lm.slug}`)
 
-  const mensajeWhatsapp = (l) => {
-    const lm = leadmagnetPorSlug(l.leadmagnet)
-    const nombre = (l.nombre || '').split(' ')[0]
-    return `Hola ${nombre}, soy de MG Readaptación Física. He visto que has hecho nuestro «${lm?.titulo || 'recurso'}». ¿Qué tal? Si quieres, te cuento qué haría yo en tu caso.`
-  }
+  const mensajeWhatsapp = (l) => mensajeSeguimiento(leadmagnetPorSlug(l.leadmagnet), l)
 
   return (
     <>
@@ -111,10 +110,19 @@ export default function LeadsLeadmagnet({ ventas = [], onPasarAPipeline }) {
               <div className="kpi-icon" style={{ background: 'linear-gradient(135deg, #d1fae5, #a7f3d0)' }}>🧲</div>
             </div>
             <div className="kpi-card-value">{cuenta(lm.slug)}</div>
+            {lm.palabraClave && (
+              <div className="card-subtitle" style={{ marginTop: 4 }}>En el reel: «Comenta <strong>{lm.palabraClave}</strong>»</div>
+            )}
             <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
               <button type="button" className="secondary-action" onClick={() => copiar(lm)}>
                 {copiado === lm.slug ? '✓ Copiado' : '📋 Copiar enlace'}
               </button>
+              {lm.mensajeDm && (
+                <button type="button" className="secondary-action" onClick={() => copiarDm(lm)}
+                  title="El mensaje para mandar por Instagram a quien comenta, con el enlace dentro">
+                  {copiado === `dm-${lm.slug}` ? '✓ Copiado' : '📩 Copiar mensaje DM'}
+                </button>
+              )}
               <a className="secondary-action" href={lm.ruta} target="_blank" rel="noopener noreferrer">Abrir ↗</a>
             </div>
           </div>

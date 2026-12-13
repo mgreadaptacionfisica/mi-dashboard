@@ -21,6 +21,9 @@ Leadmagnets: páginas públicas (/test-recuperacion, /semaforo-dolor,
 `src/data/leadmagnets.js`; guardan por la función `registrar_leadmagnet`
 (migración 80) en `leadmagnet_leads`, que se ve en Ventas → 🧲 Leadmagnets.
 NO entran en `ventas` hasta que agendan (el embudo empieza en «Agendada»).
+Cada leadmagnet lleva su `palabraClave` del reel, el `mensajeDm` de Instagram
+(con el enlace y UTMs, botón 📩) y el primer WhatsApp por resultado
+(`seguimiento`, `mensajeSeguimiento()`), todo en el mismo archivo.
 Calendario de contenido: ritmo y reparto automático en
 `src/utils/distribuirContenido.js` (migración 78).
 

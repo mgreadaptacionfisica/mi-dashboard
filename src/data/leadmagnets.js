@@ -137,6 +137,21 @@ export const LEADMAGNETS = [
       },
     ],
     cta: 'Si quieres que miremos tu caso y te digamos qué te falta para volver, escríbenos y te explicamos cómo trabajamos.',
+    palabraClave: 'RECUPERADO',
+    mensajeDm:
+      '¡Hola! Aquí tienes el test 👇\n{enlace}\n\nSon 2 minutos y al final te sale si estás recuperado de ' +
+      'verdad o qué te falta. Cuando lo hagas, cuéntame qué color te ha salido 😉',
+    seguimiento: {
+      verde:
+        'Hola {nombre}, soy Raúl de MG Readaptación Física 👋 Te ha salido verde en el test, ¡buena señal! ' +
+        '¿Ya has vuelto a hacer todo lo que hacías antes de lesionarte o hay algo que aún no te atreves a hacer?',
+      amarillo:
+        'Hola {nombre}, soy Raúl de MG Readaptación Física 👋 Te ha salido amarillo en el test: ya no duele ' +
+        'tanto, pero aún hay cosas por recuperar. ¿Qué es lo que más te cuesta ahora mismo?',
+      rojo:
+        'Hola {nombre}, soy Raúl de MG Readaptación Física 👋 He visto tu resultado del test y todavía te ' +
+        'queda camino. ¿Cuánto tiempo llevas así y qué has probado hasta ahora?',
+    },
   },
 
   // ───────────────────────────────────────────────────────────── 2
@@ -207,6 +222,15 @@ export const LEADMAGNETS = [
       },
     ],
     cta: 'Si llevas tiempo moviéndote entre el amarillo y el rojo y no sabes cómo salir de ahí, escríbenos y lo vemos.',
+    palabraClave: 'SEMÁFORO',
+    mensajeDm:
+      '¡Hola! Aquí tienes el semáforo del dolor 🚦👇\n{enlace}\n\nGuárdalo en el móvil y míralo después de ' +
+      'cada entreno: te dice si seguir, mantener o bajar la carga, y cuándo hay que parar y consultar.',
+    seguimiento: {
+      _:
+        'Hola {nombre}, soy Raúl de MG Readaptación Física 👋 Te escribo por el semáforo del dolor. Una ' +
+        'pregunta: en tus últimos entrenos, ¿en qué color te quedas tú? 🟢🟡🔴 ¿Y qué es lo que te duele?',
+    },
   },
 
   // ───────────────────────────────────────────────────────────── 3
@@ -323,6 +347,21 @@ export const LEADMAGNETS = [
       },
     ],
     cta: 'Si quieres que revisemos tu resultado contigo y te digamos por dónde empezar, escríbenos por WhatsApp.',
+    palabraClave: 'HOMBRO',
+    mensajeDm:
+      '¡Hola! Aquí tienes el autotest de hombro 👇\n{enlace}\n\nSon 6 pruebas en 5 minutos, sin material. ' +
+      'Hazlo con los dos hombros y compara. Si te sale algo raro, escríbeme y lo miramos.',
+    seguimiento: {
+      verde:
+        'Hola {nombre}, soy Raúl de MG Readaptación Física 👋 Te ha salido bien el autotest de hombro. ' +
+        '¿Hay algún ejercicio o gesto que aún te moleste aunque las pruebas salgan bien?',
+      amarillo:
+        'Hola {nombre}, soy Raúl de MG Readaptación Física 👋 He visto tu autotest de hombro: hay cosas que ' +
+        'trabajar. ¿Qué prueba te ha costado más? Así te digo por dónde empezaría yo.',
+      rojo:
+        'Hola {nombre}, soy Raúl de MG Readaptación Física 👋 He visto tu autotest de hombro y está pidiendo ' +
+        'un plan. ¿Cuánto tiempo llevas con el hombro así y estás pudiendo entrenar?',
+    },
   },
 
   // ───────────────────────────────────────────────────────────── 4
@@ -453,8 +492,62 @@ export const LEADMAGNETS = [
       'No es parar de entrenar: es adaptar el hombro y entrenar fuerte todo lo demás.',
     ],
     cta: 'Esta plantilla es general. Si quieres un plan hecho para tu hombro y tu deporte, con alguien que lo ajuste cada semana, escríbenos.',
+    palabraClave: 'MANGUITO',
+    mensajeDm:
+      '¡Hola! Aquí tienes la plantilla semanal para entrenar con el manguito 👇\n{enlace}\n\nElige la fase ' +
+      'en la que estás y te sale la semana tipo. Si dudas de cuál es la tuya, escríbeme.',
+    seguimiento: {
+      fase1:
+        'Hola {nombre}, soy Raúl de MG Readaptación Física 👋 Has cogido la plantilla en fase 1, con bastante ' +
+        'dolor todavía. ¿Desde cuándo te molesta el hombro y te lo ha visto alguien?',
+      fase2:
+        'Hola {nombre}, soy Raúl de MG Readaptación Física 👋 Has cogido la plantilla en fase 2. ¿Qué tal ' +
+        'te está yendo con los ejercicios? ¿Hay alguno que te siga molestando?',
+      fase3:
+        'Hola {nombre}, soy Raúl de MG Readaptación Física 👋 Has cogido la plantilla en fase 3, ya casi sin ' +
+        'dolor. ¿Qué es lo que aún no te atreves a cargar como antes?',
+    },
   },
 ]
+
+// Mensajes de cada leadmagnet (Ventas → 🧲 Leadmagnets). Por qué uno propio
+// por leadmagnet y por resultado: un «¿qué tal?» genérico no se contesta;
+// una pregunta concreta sobre lo que le ha salido sí, y ya te dice qué le
+// pasa antes de proponerle la llamada.
+//  - `palabraClave`: la que se pide en el reel («Comenta SEMÁFORO»).
+//  - `mensajeDm`: lo que se le manda por Instagram con el enlace ({enlace}).
+//  - `seguimiento`: el primer WhatsApp, por resultado (color del test o fase
+//    de la plantilla); `_` sirve para cualquiera. Admite {nombre} y {zona}.
+const MENSAJE_GENERICO =
+  'Hola {nombre}, soy Raúl de MG Readaptación Física 👋 He visto que has hecho nuestro «{titulo}». ' +
+  '¿Qué tal? Si quieres, te cuento qué haría yo en tu caso.'
+
+function rellenar(texto, datos) {
+  return texto.replace(/\{(\w+)\}/g, (m, k) => (datos[k] != null ? datos[k] : m))
+}
+
+export function mensajeSeguimiento(lm, lead) {
+  const plantillas = lm?.seguimiento || {}
+  const texto = plantillas[lead?.resultado] || plantillas._ || MENSAJE_GENERICO
+  const zona = lead?.respuestas?.zona ? String(lead.respuestas.zona).toLowerCase() : 'la lesión'
+  return rellenar(texto, {
+    nombre: (lead?.nombre || '').trim().split(' ')[0],
+    zona,
+    titulo: lm?.titulo || 'recurso',
+  }).replace(/Hola ,/, 'Hola,')
+}
+
+// Enlace con UTMs para saber de dónde viene cada contacto (la página las
+// guarda en `atribucion`). `contenido` = qué reel o publicación, opcional.
+export function enlaceLeadmagnet(lm, origen, contenido = '') {
+  const q = new URLSearchParams({ utm_source: 'instagram', utm_medium: 'dm', utm_campaign: lm.slug })
+  if (contenido) q.set('utm_content', contenido)
+  return `${origen}${lm.ruta}?${q.toString()}`
+}
+
+export function mensajeDmLeadmagnet(lm, origen, contenido = '') {
+  return rellenar(lm.mensajeDm || '{enlace}', { enlace: enlaceLeadmagnet(lm, origen, contenido) })
+}
 
 export function leadmagnetPorRuta(ruta) {
   return LEADMAGNETS.find((l) => l.ruta === ruta) || null
