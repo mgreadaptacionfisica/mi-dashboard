@@ -4,7 +4,7 @@ import ContactoSemanal from './ContactoSemanal'
 import { insertMiembroRemote, updateMiembroRemote, deleteMiembroRemote, deleteAllMiembrosRemote } from '../lib/queries/miembrosEquipo'
 import { semanaActualISO, progresoSemana, progresoContacto, ultimaRevisionCliente } from '../utils/seguimientoHelpers'
 import { insertFinanzaRemote, deleteFinanzaRemote } from '../lib/queries/finanzas'
-import { actividadTecnico, seguimientoTecnico, contactoTecnico, mesActualISO, mesAPagarISO, mesLabel } from '../utils/equipoHelpers'
+import { actividadTecnico, esBaja, seguimientoTecnico, contactoTecnico, mesActualISO, mesAPagarISO, mesLabel } from '../utils/equipoHelpers'
 import { tieneTramos, resumenTramos, comisionMesEnCursoCloser, actividadCloser, importeMesCloser } from '../utils/comisionesCloser'
 
 function todayISO() {
@@ -173,7 +173,9 @@ export default function Equipo({ team, setTeam, clientes, ventas = [], seguimien
     return team.tecnico.reduce((acc, persona) => {
       acc[persona.nombre] = clientes.filter(cliente => {
         const asignados = cliente.Trabajadores || (cliente.Trabajador ? [cliente.Trabajador] : [])
-        return asignados.includes(persona.nombre)
+        // Las bajas conservan a su profesional (para el pago), pero ya no
+        // son clientes asignados.
+        return asignados.includes(persona.nombre) && !esBaja(cliente)
       }).length
       return acc
     }, {})
@@ -234,8 +236,8 @@ export default function Equipo({ team, setTeam, clientes, ventas = [], seguimien
 
   // Actividad y pago del equipo técnico: clientes asignados (activos e históricos),
   // tarifa según volumen y desglose mensual de pago derivado de las fechas del cliente.
-  // Al pasar un cliente a NO ACTIVO se le desasigna automáticamente (ver Clientes.jsx),
-  // y al cambiar de servicio el pago se recalcula solo porque se deriva en vivo de los datos.
+  // Un cliente NO ACTIVO conserva sus profesionales y cuenta hasta el mes de su Fecha fin;
+  // al cambiar de servicio el pago se recalcula solo porque se deriva en vivo de los datos.
   // Lógica compartida con MiFicha.jsx (auto-servicio del técnico) — ver utils/equipoHelpers.js.
   const actividadPorTecnico = useMemo(() => {
     return team.tecnico.reduce((acc, persona) => {
@@ -735,7 +737,7 @@ export default function Equipo({ team, setTeam, clientes, ventas = [], seguimien
               const act = actividadPorTecnico[detailTecnico.nombre]
               const seg = seguimientoPorTecnico[detailTecnico.nombre]
               const contacto = contactoPorTecnico[detailTecnico.nombre]
-              if (!act || act.totalAsignados === 0) {
+              if (!act || (act.totalAsignados === 0 && act.historial.length === 0 && act.sinFechas.length === 0)) {
                 return <p className="lead-log-empty" style={{ padding: '12px 4px' }}>Todavía no tiene clientes asignados.</p>
               }
               return (
@@ -779,6 +781,34 @@ export default function Equipo({ team, setTeam, clientes, ventas = [], seguimien
                       </div>
                     )
                   })()}
+
+                  {/* Con nombres y apellidos: para comprobar un pago hay que
+                      ver QUÉ clientes se cuentan, no solo cuántos. */}
+                  {!esCEO(detailTecnico) && (() => {
+                    const lista = act.historial.find((h) => h.mes === mesAPagar)?.listaClientes || []
+                    return (
+                      <details style={{ margin: '10px 0' }}>
+                        <summary style={{ cursor: 'pointer' }}>Clientes que cuentan en {mesLabel(mesAPagar)} ({lista.length})</summary>
+                        <ul className="lead-log-list">
+                          {[...lista].sort((a, b) => a.Nombre.localeCompare(b.Nombre)).map((c) => {
+                            const estadoCliente = (c['Estado del cliente'] || '').toUpperCase()
+                            return (
+                              <li key={c.id || c.Nombre}>
+                                {c.Nombre}
+                                {esBaja(c) ? ` — baja, fin ${c['Fecha fin']}` : estadoCliente !== 'ACTIVO' ? ` — ${estadoCliente || 'sin estado'}` : ''}
+                              </li>
+                            )
+                          })}
+                        </ul>
+                      </details>
+                    )
+                  })()}
+                  {!esCEO(detailTecnico) && act.sinFechas.length > 0 && (
+                    <p className="team-activity-hint" style={{ margin: '0 0 10px' }}>
+                      ⚠️ No cuentan en ningún mes porque les falta la fecha de inicio (o la de fin, si son baja):{' '}
+                      {act.sinFechas.map((c) => c.Nombre).join(', ')}. Se corrige en Clientes.
+                    </p>
+                  )}
 
                   <h4 className="team-activity-subtitle">Historial mensual de pago</h4>
                   <div className="team-history-table">

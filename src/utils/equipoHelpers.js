@@ -68,6 +68,10 @@ export function mesLabel(mesKey) {
   return `${nombre.charAt(0).toUpperCase()}${nombre.slice(1)} ${y}`
 }
 
+export function esBaja(cliente) {
+  return (cliente['Estado del cliente'] || '').toUpperCase() === 'NO ACTIVO'
+}
+
 // Tarifa por cliente activo del equipo técnico, según volumen total asignado.
 export function tarifaPorClientes(n) {
   if (n <= 20) return 30
@@ -75,37 +79,54 @@ export function tarifaPorClientes(n) {
   return 40
 }
 
-// Clientes (activos e históricos) asignados a un técnico, tarifa actual y
-// desglose mensual de pago derivado en vivo de las fechas de cada cliente.
+// Clientes asignados a un técnico, tarifa actual y desglose mensual de pago
+// derivado en vivo de las fechas de cada cliente.
+//
+// Las BAJAS (NO ACTIVO) conservan sus profesionales: siguen contando en el
+// pago de los meses que se trabajaron, hasta el mes de su Fecha fin incluido.
+// Antes se desasignaban y desaparecían también de los meses ya trabajados, así
+// que el pago a mes vencido salía corto. Pero ya no son trabajo: fuera de
+// `clientesAsignados`, que alimenta contacto, seguimiento y cierres.
 export function actividadTecnico(persona, clientes) {
-  const clientesAsignados = clientes.filter((cliente) => {
+  const conHistoricos = clientes.filter((cliente) => {
     const asignados = cliente.Trabajadores || (cliente.Trabajador ? [cliente.Trabajador] : [])
     return asignados.includes(persona.nombre)
   })
+  const clientesAsignados = conHistoricos.filter((c) => !esBaja(c))
   const activos = clientesAsignados.filter((c) => (c['Estado del cliente'] || '').toUpperCase() === 'ACTIVO')
   const tarifaActual = tarifaPorClientes(activos.length)
   const totalMes = activos.length * tarifaActual
 
-  const conteoPorMes = {}
-  clientesAsignados.forEach((cliente) => {
+  const clientesPorMes = {}
+  // Los que no se pueden imputar a ningún mes porque les falta una fecha. Se
+  // enseñan en Equipo: si no, el pago sale corto sin que se sepa por qué.
+  const sinFechas = []
+  const hoy = new Date()
+  conHistoricos.forEach((cliente) => {
     const inicio = parseFechaFlexible(cliente['Fecha inicio'])
-    if (!inicio) return
-    const estado = (cliente['Estado del cliente'] || '').toUpperCase()
-    const fin = estado === 'NO ACTIVO' ? parseFechaFlexible(cliente['Fecha fin']) : null
+    const baja = esBaja(cliente)
+    const finBaja = baja ? parseFechaFlexible(cliente['Fecha fin']) : null
+    // Una baja sin Fecha fin no puede contar: lo haría para siempre.
+    if (!inicio || (baja && !finBaja)) {
+      sinFechas.push(cliente)
+      return
+    }
+    // Nunca más allá de hoy, aunque la baja tenga una fecha fin futura.
+    const fin = finBaja && finBaja < hoy ? finBaja : hoy
     mesesEntreFechas(inicio, fin).forEach((mes) => {
-      conteoPorMes[mes] = (conteoPorMes[mes] || 0) + 1
+      clientesPorMes[mes] = [...(clientesPorMes[mes] || []), cliente]
     })
   })
 
-  const historial = Object.keys(conteoPorMes)
+  const historial = Object.keys(clientesPorMes)
     .sort((a, b) => b.localeCompare(a))
     .map((mes) => {
-      const n = conteoPorMes[mes]
+      const n = clientesPorMes[mes].length
       const tarifa = tarifaPorClientes(n)
-      return { mes, clientes: n, tarifa, total: n * tarifa }
+      return { mes, clientes: n, tarifa, total: n * tarifa, listaClientes: clientesPorMes[mes] }
     })
 
-  return { clientesAsignados, totalAsignados: clientesAsignados.length, activos: activos.length, tarifaActual, totalMes, historial }
+  return { clientesAsignados, totalAsignados: clientesAsignados.length, activos: activos.length, tarifaActual, totalMes, historial, sinFechas }
 }
 
 // Resumen del seguimiento semanal (progreso de tareas revisadas de la

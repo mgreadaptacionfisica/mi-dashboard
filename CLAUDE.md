@@ -67,7 +67,7 @@ Calendario de contenido: ritmo y reparto automático en
 ## Convenciones (respétalas)
 - **Comentarios en español**, explicando el "por qué" (hay muchos y son útiles).
 - **Migraciones SQL** en `supabase-sql/NN_nombre.sql`, numeradas en orden
-  (la última es la 83; la siguiente sería la 84). Deben ser **idempotentes**
+  (la última es la 84; la siguiente sería la 85). Deben ser **idempotentes**
   (`add column if not exists`, `create table if not exists`,
   `drop policy if exists` + `create policy`) y terminar con
   `notify pgrst, 'reload schema';`. **Nunca se ejecutan solas**: se escriben
@@ -89,11 +89,17 @@ Calendario de contenido: ritmo y reparto automático en
   ClientesAdmin). Ojo con `unique (cliente_nombre, semana)` en algunas.
 - **Estados de cliente**: `ACTIVO`, `EN PAUSA` y `NO ACTIVO` (migración 53).
   `EN PAUSA` = ya ha comprado pero aún no empieza (o para temporalmente):
-  mantiene los profesionales asignados (NO ACTIVO sí los desasigna), guarda
+  mantiene los profesionales asignados, guarda
   `pausa_hasta` + `pausa_motivo` (claves JS `'Fecha fin de pausa'` /
   `'Motivo de la pausa'`) y **no aparece en Seguimiento y Valoración** hasta
   que vuelve a ACTIVO. Todo el código que filtra `=== 'ACTIVO'` ya lo excluye
   solo; ojo al añadir filtros nuevos de estado.
+  **NO ACTIVO también conserva sus profesionales** (2026-12-15; antes los
+  vaciaba y la baja desaparecía del pago de meses ya trabajados): cuenta en
+  `actividadTecnico()` hasta el mes de su `Fecha fin` incluido, y sin esa
+  fecha no cuenta. `clientesAsignados` ya excluye las bajas; al filtrar por
+  `Trabajadores` en otro sitio, excluirlas con `esBaja()`. La migración 84
+  recupera las asignaciones perdidas.
   Cuarto estado, `RESERVA` (sin migración: `estado` es texto libre): la venta
   con reserva entra así y no cuenta como cliente (sección 🔖 en Clientes,
   `ReservasPendientes.jsx`). Pasa a ACTIVO sola al cobrar en Cobros

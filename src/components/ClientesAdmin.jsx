@@ -20,6 +20,7 @@ import { insertClienteRemote, updateClienteRemote, deleteClienteRemote } from '.
 import { renombrarClienteEnHistorial } from '../lib/queries/renombrarCliente'
 import { generarPlazosPorNumero, generarPlazosDesdeFecha } from '../lib/plazos'
 import { parseFechaFlexible, formatFechaISO } from '../utils/fechasEsp'
+import { mesLabel } from '../utils/equipoHelpers'
 
 // Tres estados posibles. "EN PAUSA" es para clientes que ya han comprado
 // pero todavía no han empezado (o que paran temporalmente y volverán): ni
@@ -272,10 +273,6 @@ export default function ClientesAdmin({ contratos = [], onboardingProgreso = [],
       ? (formData.otraRenovacion.trim() || 'Renovación personalizada')
       : (renovacionSeleccionada?.nombre || '')
 
-    // Si el cliente pasa a NO ACTIVO, se le quita automáticamente
-    // la asignación de profesionales del equipo técnico.
-    const trabajadoresFinal = formData.estado === 'NO ACTIVO' ? [] : (formData.trabajadores || [])
-
     // El plan de plazos solo se genera la primera vez (cliente nuevo, o
     // cliente editado que todavía no tenía uno). Si ya existe un plan
     // (con plazos quizá ya cobrados), no se toca aquí para no perder ese
@@ -331,7 +328,9 @@ export default function ClientesAdmin({ contratos = [], onboardingProgreso = [],
       'Motivo de la pausa': formData.estado === 'EN PAUSA' ? formData.pausaMotivo : '',
       'Forma de pago': formData.formaPago,
       Drive: formData.drive,
-      Trabajadores: trabajadoresFinal,
+      // También en NO ACTIVO: el pago de los meses trabajados sale de aquí
+      // (ver actividadTecnico en utils/equipoHelpers).
+      Trabajadores: formData.trabajadores || [],
       'Fecha inicio': formData.fechaInicio,
       'Fecha fin': formData.fechaFin,
       Renueva: formData.renueva,
@@ -933,15 +932,22 @@ export default function ClientesAdmin({ contratos = [], onboardingProgreso = [],
                 value={formData.estado}
                 onChange={event => {
                   const nuevoEstado = event.target.value
-                  // Al pasar a NO ACTIVO se desasignan automáticamente los
-                  // profesionales. En pausa NO: el cliente volverá y se queda
-                  // con el mismo técnico (solo deja de aparecer en Seguimiento
-                  // y Valoración mientras esté parado).
-                  setFormData({
-                    ...formData,
-                    estado: nuevoEstado,
-                    trabajadores: nuevoEstado === 'NO ACTIVO' ? [] : formData.trabajadores,
-                  })
+                  const siguiente = { ...formData, estado: nuevoEstado }
+                  // Los profesionales NO se quitan al dar de baja: se les
+                  // paga hasta el mes de la Fecha fin. Si no hay fecha, o es
+                  // futura (se va antes de acabar), la baja es hoy. Se
+                  // recuerda la de antes por si se vuelve atrás el estado.
+                  if (nuevoEstado === 'NO ACTIVO') {
+                    const valida = /^\d{4}-\d{2}-\d{2}$/.test(formData.fechaFin)
+                    if (!valida || formData.fechaFin > todayISO()) {
+                      siguiente.fechaFinAntes = formData.fechaFin
+                      siguiente.fechaFin = todayISO()
+                    }
+                  } else if (formData.estado === 'NO ACTIVO' && formData.fechaFinAntes !== undefined) {
+                    siguiente.fechaFin = formData.fechaFinAntes
+                    siguiente.fechaFinAntes = undefined
+                  }
+                  setFormData(siguiente)
                 }}
               >
                 <option value="ACTIVO">ACTIVO</option>
@@ -949,6 +955,13 @@ export default function ClientesAdmin({ contratos = [], onboardingProgreso = [],
                 <option value="NO ACTIVO">NO ACTIVO</option>
                 <option value="RESERVA">RESERVA (ha pagado la reserva, falta el resto)</option>
               </select>
+              {formData.estado === 'NO ACTIVO' && (
+                <p style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--color-text-secondary)' }}>
+                  {/^\d{4}-\d{2}-\d{2}$/.test(formData.fechaFin)
+                    ? `A sus profesionales se les paga este cliente hasta ${mesLabel(formData.fechaFin.slice(0, 7))} incluido (el mes de la Fecha fin). Deja asignado a quien lo llevaba y revisa la Fecha fin.`
+                    : '⚠️ Pon la Fecha fin: sin ella este cliente no cuenta en el pago de sus profesionales.'}
+                </p>
+              )}
               {formData.estado === 'EN PAUSA' && (
                 <div className="lead-venta-form">
                   <p className="plan-subtitle-inline">Datos de la pausa</p>
