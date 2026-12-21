@@ -14,6 +14,7 @@ import {
   ordenarBanco,
   sumarDias,
 } from '../utils/distribuirContenido'
+import { imprimirIdeas } from '../utils/imprimirIdeas'
 
 export const REDES_SOCIALES = ['Instagram', 'TikTok', 'Facebook', 'YouTube']
 // '' = «Sin decidir»: el reparto automático la pone donde haya hueco (largo o Reel).
@@ -481,6 +482,7 @@ export default function CalendarioContenido({ ideas = [], setIdeas, equipoConten
               </div>
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button type="button" className="secondary-action" disabled={ideas.length === 0} onClick={() => imprimirIdeas(ideas)}>🖨️ PDF de todas las ideas</button>
               {botonDistribuir}
               <button type="button" className="add-client-btn" onClick={() => openNew()}>＋ Añadir idea</button>
             </div>
